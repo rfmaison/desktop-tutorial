@@ -283,7 +283,7 @@
   }
 
   var ITEMS = [
-    { id:"kicap", name:"Kicap", unit:"25L", price:195 },
+    { id:"kicap", name:"Kicap", unit:"bottle", price:195, minQty:3 },
     { id:"gajus", name:"Kacang Gajus", unit:"tong", price:595 },
     { id:"tanah", name:"Kacang Tanah", unit:"pack", price:120 },
     { id:"kicapsachet", name:"Kicap Sachet 192 pcs", unit:"box", price:57 }
@@ -325,7 +325,7 @@
         + '<div class="item-row' + (qty > 0 ? ' is-selected' : '') + '" data-id="' + item.id + '">'
         +   '<div class="item-info">'
         +     '<span class="item-name">' + item.name + '</span>'
-        +     '<span class="item-price">' + money(item.price) + ' / ' + item.unit + '</span>'
+        +     '<span class="item-price">' + money(item.price) + ' / ' + item.unit + (item.minQty ? ' &middot; min ' + item.minQty : '') + '</span>'
         +   '</div>'
         +   '<div class="stepper">'
         +     '<button class="step-btn" type="button" data-action="dec" aria-label="Kurangkan ' + item.name + '">−</button>'
@@ -369,6 +369,9 @@
   function setQty(id, newQty){
     if(newQty < 0 || isNaN(newQty)) newQty = 0;
     newQty = Math.round(newQty);
+    var item = findItem(id);
+    var minQty = (item && item.minQty) || 1;
+    if(newQty > 0 && newQty < minQty) newQty = minQty;
     if(newQty > 0){ state.qty[id] = newQty; } else { delete state.qty[id]; }
 
     var row = document.querySelector('.item-row[data-id="' + id + '"]');
@@ -614,8 +617,17 @@
       if(!btn) return;
       var row = btn.closest(".item-row");
       var id = row.getAttribute("data-id");
+      var item = findItem(id);
       var current = state.qty[id] || 0;
-      setQty(id, current + (btn.getAttribute("data-action") === "inc" ? 1 : -1));
+      var minQty = (item && item.minQty) || 1;
+      var isInc = btn.getAttribute("data-action") === "inc";
+      var next;
+      if(isInc){
+        next = current === 0 ? minQty : current + 1;
+      }else{
+        next = current <= minQty ? 0 : current - 1;
+      }
+      setQty(id, next);
     });
     document.getElementById("itemList").addEventListener("change", function(e){
       if(!e.target.classList.contains("step-input")) return;
