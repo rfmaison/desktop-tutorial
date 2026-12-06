@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balkan Winter Retreat 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel, warm and organised for 3 couples
+   IDEA a winter road-trip ticket: one van, one line of stops from Sarajevo to Skopje
+   PICTURE snowy mountain band with the route drawn across it, each overnight a stop
+   COLOUR snow white ground, Adriatic deep blue field, Dubrovnik roof red accent, pine green support
+   TYPE Outfit display + Inter text
+   LAYOUT title + key facts, then full-width route band; below, fixes, day list, budget, checklist */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1320);--ink:light-dark(#0f1b2d,#e8eef6);--mut:light-dark(#4a5868,#a6b4c4);--sea:light-dark(#0c3c6e,#0a2a4d);--sea2:light-dark(#e7eff8,#122238);--red:light-dark(#c8402b,#ff7a62);--pine:light-dark(#1f5e4a,#6cc3a0);--rule:light-dark(#d9e1ea,#22324a);--card:light-dark(#f5f8fb,#101c2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px;text-wrap:balance}
+h3{font-size:19px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sea);color:#fff}
+.top p{color:#d6e3f2;max-width:62ch;margin:12px 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-top:22px}
+.facts div{border-top:1px solid #ffffff44;padding-top:8px}
+.facts b{display:block;font:700 22px/1.2 Outfit,sans-serif;white-space:nowrap}
+.facts span{font-size:14px;color:#c4d4e8}
+.route{background:var(--sea);padding:0 max(5vw,16px) 28px}
+.fig{position:relative;min-height:300px;max-width:1240px;margin:0 auto;border-radius:14px;overflow:hidden;background:linear-gradient(#123f70,#0a2a4d)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Inter,sans-serif}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px}
+.nav a:hover,.nav a:focus-visible{background:var(--sea2);outline:2px solid transparent}
+.fix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:14px}
+.fix div{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px}
+.fix h3{margin-bottom:6px}
+.fix p{margin:0;color:var(--mut)}
+.days{list-style:none;margin:0;padding:0}
+.day{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:18px;padding:22px 0;border-top:1px solid var(--rule)}
+.day .d{font:700 26px/1.05 Outfit,sans-serif}
+.day .d small{display:block;font:400 14px Inter,sans-serif;color:var(--mut);margin-top:4px}
+.day .flag{display:inline-block;font-size:13px;font-weight:600;color:var(--pine);margin-bottom:4px}
+.day h3{font-size:22px;margin-bottom:8px}
+.sched{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0}
+.sched dt{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--sea)}
+:root[data-theme=dark] .sched dt{color:#8fc0f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sched dt{color:#8fc0f0}}
+.sched dd{margin:0}
+.note{margin-top:10px;font-size:15px;color:var(--mut)}
+.stay{margin-top:8px;font-size:15px}
+.stay b{color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:14px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.bars div{margin:10px 0}
+.bars span{display:flex;justify-content:space-between;font-size:14px}
+.bars i{display:block;height:12px;border-radius:6px;background:var(--sea);margin-top:4px}
+.bars i.r{background:var(--red)}
+.check{list-style:none;padding:0;margin:0}
+.check li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.check b{white-space:nowrap;color:var(--red)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr));gap:18px}
+.grid3 ul{padding-left:18px;margin:8px 0 0}
+.grid3 li{margin:4px 0}
+.alt{background:var(--sea2)}
+.small{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.day{grid-template-columns:1fr;gap:6px}.check li{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Balkan Winter Retreat 2027: Sarajevo to Skopje by private van</h1>
+<p>A 10-day road trip for 3 couples and the Happy Hive founders. The plan works within RM60,000, with a few route fixes. The main one: Budva and Sveti Stefan are in Montenegro, so they move to 22 January. Flights are only 6 weeks away, so book them this week.</p>
+<div class="facts">
+<div><b>17–26 Jan</b><span>10 days, 7 nights on the ground</span></div>
+<div><b>6 adults</b><span>3 couples, 3 double rooms</span></div>
+<div><b>5 countries</b><span>BiH, HR, ME, AL, MK</span></div>
+<div><b>RM60,000</b><span>RM20,000 per couple</span></div>
+<div><b>~1,050 km</b><span>about 20 hours of driving</span></div>
+</div>
+</div></header>
+
+<section class="route" aria-label="Route map"><div class="fig" id="fig"><svg id="map" role="img" aria-label="Route: Sarajevo, Jahorina, Mostar, Dubrovnik, Ulcinj, Tirana, Ohrid, Skopje"></svg></div></section>
+
+<nav class="nav" aria-label="Sections"><a href="#fixes">Route fixes</a><a href="#itinerary">Day by day</a><a href="#budget">Budget</a><a href="#book">Booking checklist</a><a href="#practical">Practical notes</a><a href="#retreat">Retreat agenda</a></nav>
+
+<section class="band" id="fixes"><div class="wrap">
+<h2>Four changes that make the route work</h2>
+<div class="fix">
+<div><h3>Budva and Sveti Stefan belong to Montenegro</h3><p>They were listed under Albania. They now sit on 22 Jan, between Kotor and the Albanian border, so 23 Jan is only Shkodër and Tirana.</p></div>
+<div><h3>Jumu'ah on the Montenegrin coast</h3><p>22 Jan 2027 is a Friday. Kotor has very few mosques, so pray in Bar, which has an established Muslim community. Ask the driver to confirm the masjid and khutbah time, around 12:00.</p></div>
+<div><h3>Skip the second ski resort</h3><p>Montenegro's ski resort (Kolašin) is 2 hours inland, away from the coast. Jahorina already gives you snow, so 22 Jan stays on the coast.</p></div>
+<div><h3>Sleep in Ohrid, not Skopje, on 24 Jan</h3><p>Tirana to Ohrid to Skopje in one winter day is about 6 hours of driving in 9 hours of daylight. Stay at the lake and drive to Skopje on 25 Jan. Take this option only if your flight leaves Skopje after 17:00.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="itinerary"><div class="wrap">
+<h2>Day by day</h2>
+<p class="small">Times are suggestions. In January the sun rises around 07:10 and sets around 16:30, so long drives happen in the morning and sightseeing finishes by dusk.</p>
+<ol class="days" id="days"></ol>
+</div></section>
+
+<section class="band" id="budget"><div class="wrap">
+<h2>Budget: about RM59,000 of RM60,000, with very little to spare</h2>
+<div class="two">
+<div class="scroll"><table>
+<thead><tr><th>Item</th><th>Basis</th><th class="n">Group RM</th><th class="n">Per couple</th></tr></thead>
+<tbody id="btb"></tbody>
+<tfoot><tr><td>Total</td><td></td><td class="n" id="bt"></td><td class="n" id="bc"></td></tr></tfoot>
+</table>
+<p class="small">These are estimates at about RM4.90 to €1, not quotes. Shopping is personal and not included.</p></div>
+<div>
+<h3>Where the money goes</h3>
+<div class="bars" id="bars"></div>
+<h3 style="margin-top:22px">If prices come in high</h3>
+<ul>
+<li>Flights carry the most risk this close to the trip. Every RM300 a ticket costs over the estimate adds RM1,800 to the group total.</li>
+<li>Keep the chalet night and use cheaper 4-star hotels in Mostar and Tirana. That saves about RM1,000.</li>
+<li>Guide only in Sarajevo and Dubrovnik. Explore Kotor, Ohrid and Skopje by yourselves.</li>
+<li>Ask for a van quote that includes the driver's lodging, fuel, tolls, border fees and the empty return from Skopje, so nothing is added later.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="book"><div class="wrap">
+<h2>Booking checklist, starting today</h2>
+<ul class="check" id="chk"></ul>
+</div></section>
+
+<section class="band" id="practical"><div class="wrap">
+<h2>Practical notes for a January road trip</h2>
+<div class="grid3">
+<div><h3>Documents</h3><ul>
+<li>Passports valid at least 6 months beyond 26 Jan.</li>
+<li>Malaysian passports are generally visa-free for all five countries. Recheck each one about 2 weeks before you fly.</li>
+<li>Croatia is in Schengen. The EU's biometric entry system (EES) is in use at the border, and you should check whether ETIAS pre-registration is required by January.</li>
+<li>Carry printed hotel bookings and return tickets.</li>
+</ul></div>
+<div><h3>Weather and clothing</h3><ul>
+<li>Sarajevo and Skopje: about −5 to 4°C. Jahorina: −10 to −2°C.</li>
+<li>Dubrovnik, Kotor and Tirana: about 5 to 12°C and often rainy.</li>
+<li>Bring a thermal base layer, a waterproof jacket, boots with grip, gloves and a beanie. Ski gear can be rented in Jahorina.</li>
+</ul></div>
+<div><h3>Money and phones</h3><ul>
+<li>Five currencies: BAM in Bosnia, EUR in Croatia and Montenegro, ALL (lek) in Albania and MKD (denar) in North Macedonia.</li>
+<li>Cards work in cities. Keep about €50 in cash per person for cafés, toilets and parking.</li>
+<li>Buy a Balkans regional eSIM. EU roaming covers Croatia only.</li>
+</ul></div>
+<div><h3>Halal food and prayer</h3><ul>
+<li>Bosnia, Albania and Skopje's Old Bazaar make halal food easy: ćevapi, burek, Bosnian coffee.</li>
+<li>In Dubrovnik and Kotor, choose seafood or vegetarian dishes and ask about cooking wine.</li>
+<li>Mosques on the route: Gazi Husrev-beg (Sarajevo), Koski Mehmed Pasha (Mostar), Et'hem Bey (Tirana), Mustafa Pasha (Skopje).</li>
+</ul></div>
+<div><h3>Van and driver</h3><ul>
+<li>Book an 8–9 seat Mercedes Vito or Sprinter so 6 people have room for luggage and shopping.</li>
+<li>The driver needs a cross-border Green Card valid in HR, ME, AL and MK, plus winter tyres and chains for Jahorina.</li>
+<li>Borders can take 30–60 minutes. Keep passports in one pouch with the trip lead.</li>
+</ul></div>
+<div><h3>Couple time</h3><ul>
+<li>Plan one free evening per couple: Dubrovnik and Ohrid work well.</li>
+<li>Book a private dinner at the chalet on 19 Jan for the whole group.</li>
+<li>Take sunset photos at the Perast waterfront and the Sveti Stefan viewpoint.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band alt" id="retreat"><div class="wrap">
+<h2>Happy Hive founder retreat at Jahorina: one focused afternoon</h2>
+<div class="two">
+<dl class="sched">
+<dt>09:00</dt><dd>Snow morning: skiing lessons, snow tubing or a snowmobile ride</dd>
+<dt>13:00</dt><dd>Lunch at the chalet</dd>
+<dt>14:00</dt><dd>Review 2026: wins, lessons, numbers</dd>
+<dt>15:00</dt><dd>Set 2027 goals: the top 3 targets and the owner of each</dd>
+<dt>16:00</dt><dd>Partnership: roles, decision rules, time commitment</dd>
+<dt>16:45</dt><dd>Write down 5 commitments and sign them together</dd>
+<dt>18:30</dt><dd>Couples' dinner by the fireplace, with no business talk</dd>
+</dl>
+<p>Spouses can join the morning and the dinner, or take a spa afternoon while the founders work. Bring a printed one-page agenda and one laptop for notes. Afterwards, Claude can turn the notes into a 2027 action plan.</p>
+</div>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--rule)"><div class="wrap small">Drive times, prices and weather are typical figures, not live quotes. Confirm flight times, prayer times and opening hours before you go. InsyaAllah, have a blessed journey together.</div></footer>
+
+<script>
+{
+const stops=[
+ {n:'Sarajevo',c:'BiH',k:0},{n:'Jahorina',c:'BiH',k:30},{n:'Mostar',c:'BiH',k:150},{n:'Dubrovnik',c:'HR',k:140},
+ {n:'Ulcinj',c:'ME',k:180},{n:'Tirana',c:'AL',k:130},{n:'Ohrid',c:'MK',k:135},{n:'Skopje',c:'MK',k:170}];
+const days=[
+ {d:'17 Jan',w:'Sun',f:'Malaysia',t:'Depart Kuala Lumpur',s:[['Evening','Check-in at KLIA. Turkish Airlines usually routes via Istanbul to Sarajevo'],['Night','Overnight flight']],st:'On the plane'},
+ {d:'18 Jan',w:'Mon',f:'Bosnia & Herzegovina',t:'Sarajevo',s:[['Morning','Land in Sarajevo, meet the driver, drop bags at the hotel'],['12:00','Baščaršija Old Town walk, Sebilj fountain, Bosnian coffee'],['13:30','Dhuhr at Gazi Husrev-beg Mosque, ćevapi lunch'],['15:00','Trebević cable car at sunset over the city'],['19:00','Dinner, early night to recover from jet lag']],st:'Old Town boutique hotel'},
+ {d:'19 Jan',w:'Tue',f:'Bosnia & Herzegovina',t:'Jahorina snow and founder retreat',s:[['09:00','45-minute drive up to Jahorina (the 1984 Olympic mountain)'],['10:00','Snow activities and ski lessons'],['14:00','Happy Hive business retreat session (see agenda)'],['18:30','Private chalet dinner with all 3 couples']],st:'Private chalet with 3 bedrooms'},
+ {d:'20 Jan',w:'Wed',f:'Bosnia & Herzegovina',t:'Blagaj and Mostar',s:[['08:30','Drive about 2h45 through the Neretva valley'],['11:30','Blagaj Tekke at the source of the Buna River, river-trout lunch'],['14:00','Mostar: Stari Most, Old Bazaar Kujundžiluk'],['15:30','View of the bridge from the Koski Mehmed Pasha Mosque minaret']],st:'Mostar Old Town hotel'},
+ {d:'21 Jan',w:'Thu',f:'Croatia',t:'Dubrovnik',s:[['08:00','Drive about 2h30 to the Croatian border via Neum'],['11:00','City Walls walk (about 2 hours, best in the dry morning)'],['14:00','Old Town, Stradun, Adriatic seafront lunch'],['Evening','Free time for each couple']],st:'Hotel near Pile Gate',n:'The Mount Srđ cable car sometimes closes in winter wind. Check on the day.'},
+ {d:'22 Jan',w:'Fri',f:'Montenegro',t:'Perast, Kotor, Budva, Sveti Stefan',s:[['07:00','Leave Dubrovnik for the Montenegro border'],['08:45','Perast waterfront and Our Lady of the Rocks view'],['09:15','Kotor Old Town'],['11:15','Budva Old Town drive-by, Sveti Stefan viewpoint'],['12:00','Jumu\'ah in Bar'],['15:00','Ulcinj Old Town at sunset']],st:'Ulcinj seaside hotel',n:'Jumu\'ah has priority. If Kotor runs late, skip the stop in Budva.'},
+ {d:'23 Jan',w:'Sat',f:'Albania',t:'Shkodër and Tirana',s:[['09:00','Cross into Albania, about 1 hour to Shkodër'],['10:00','Rozafa Castle and the Shkodër lake view'],['12:00','Drive about 1h45 to Tirana'],['14:30','Skanderbeg Square, Et\'hem Bey Mosque, Bunk\'Art'],['18:00','Blloku district: cafés and dinner']],st:'Tirana city centre hotel'},
+ {d:'24 Jan',w:'Sun',f:'North Macedonia',t:'Lake Ohrid',s:[['08:30','Drive about 2h45 into North Macedonia'],['12:00','Ohrid Old Town, Church of St John at Kaneo on the cliff'],['14:30','Short boat ride on the lake (weather permitting), Ohrid pearl shopping'],['Evening','Lakeside dinner']],st:'Ohrid lakeside hotel'},
+ {d:'25 Jan',w:'Mon',f:'North Macedonia',t:'Skopje city tour and departure',s:[['08:00','Drive about 2h45 to Skopje'],['11:00','Stone Bridge, Old Bazaar (Čaršija), Mustafa Pasha Mosque'],['13:00','Halal lunch in the bazaar, last shopping'],['15:00','Matka Canyon if time allows, or head to the airport'],['Evening','Fly out of Skopje via Istanbul']],st:'On the plane'},
+ {d:'26 Jan',w:'Tue',f:'Malaysia',t:'Arrive Kuala Lumpur',s:[['Evening','Land at KLIA, Alhamdulillah']],st:'Home'}];
+const budget=[
+ ['Flights KUL–Sarajevo, Skopje–KUL','Economy, about RM3,900 per person',23400],
+ ['Hotels, 6 nights','3 rooms, about RM400 per room per night',7200],
+ ['Jahorina private chalet, 1 night','Whole chalet with dinner',2500],
+ ['Private van and driver, 8 days','About €2,550 including fuel, tolls and empty return',12500],
+ ['Meals','About RM150 per person per day',7200],
+ ['Activities, guides, entries','Walls, cable car, snow, boat, 2 guides',4800],
+ ['Travel insurance and eSIM','About RM250 per person',1500]];
+const checklist=[
+ ['This week','Book flights for all 6 on one booking (open-jaw: into Sarajevo, out of Skopje). Fares rise fast this close to the date.'],
+ ['By 15 Dec','Confirm the van and driver in writing: 5 countries, Green Card insurance, winter tyres, one fixed price.'],
+ ['By 15 Dec','Book the Jahorina chalet and the 6 hotel nights with free cancellation.'],
+ ['By 20 Dec','Collect RM20,000 per couple, or a 50% deposit now and the rest by 5 Jan. One person pays suppliers.'],
+ ['By 31 Dec','Book guides for Sarajevo and Dubrovnik and the ski lessons. Buy travel insurance with winter-sports cover.'],
+ ['By 5 Jan','Check passports, visa and ETIAS rules for each country, and buy the eSIM.'],
+ ['By 12 Jan','Share the final schedule and driver contact in the group WhatsApp. Pack thermals and boots.']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rm=v=>'RM'+v.toLocaleString('en-MY');
+document.getElementById('days').innerHTML=days.map(x=>`<li class="day"><div class="d">${esc(x.d)}<small>${esc(x.w)}</small></div><div><span class="flag">${esc(x.f)}</span><h3>${esc(x.t)}</h3><dl class="sched">${x.s.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>${x.n?`<p class="note">${esc(x.n)}</p>`:''}<p class="stay">Sleep: <b>${esc(x.st)}</b></p></div></li>`).join('');
+const tot=budget.reduce((a,b)=>a+b[2],0);
+document.getElementById('btb').innerHTML=budget.map(b=>`<tr><td>${esc(b[0])}</td><td>${esc(b[1])}</td><td class="n">${rm(b[2])}</td><td class="n">${rm(Math.round(b[2]/3))}</td></tr>`).join('')+`<tr><td>Buffer left</td><td>From the RM60,000 budget</td><td class="n">${rm(60000-tot)}</td><td class="n">${rm(Math.round((60000-tot)/3))}</td></tr>`;
+document.getElementById('bt').textContent=rm(tot);
+document.getElementById('bc').textContent=rm(Math.round(tot/3));
+const mx=Math.max(...budget.map(b=>b[2]));
+document.getElementById('bars').innerHTML=budget.map((b,i)=>`<div><span><span>${esc(b[0].split(',')[0])}</span><b>${Math.round(b[2]/tot*100)}%</b></span><i class="${i?'':'r'}" style="width:${b[2]/mx*100}%"></i></div>`).join('');
+document.getElementById('chk').innerHTML=checklist.map(c=>`<li><b>${esc(c[0])}</b><span>${esc(c[1])}</span></li>`).join('');
+const s=document.getElementById('map');
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight,narrow=W<560;
+ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ let m='';
+ const ridge=(base,amp,col,n)=>{let p=`M0 ${H}L0 ${base}`;for(let i=0;i<=n;i++){const x=i/n*W;p+=`L${x} ${base-amp*(0.4+rnd()*0.6)}L${x+W/n/2} ${base-amp*0.15*rnd()}`;}return `<path d="${p}L${W} ${H}Z" fill="${col}"/>`;};
+ m+=ridge(H*0.62,H*0.32,'#2a5a8c',narrow?5:9);
+ m+=ridge(H*0.78,H*0.26,'#1c4a78',narrow?4:7);
+ for(let i=0;i<60;i++)m+=`<circle cx="${rnd()*W}" cy="${rnd()*H*0.9}" r="${1+rnd()*1.6}" fill="#fff" opacity="${0.35+rnd()*0.4}"/>`;
+ const pad=narrow?40:60,y0=H*0.56;
+ const pts=stops.map((p,i)=>{const x=pad+i*(W-2*pad)/(stops.length-1);return [x,y0+Math.sin(i*1.3)*H*0.1];});
+ let d=`M${pts[0][0]} ${pts[0][1]}`;
+ for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[c,e]=pts[i],mx2=(a+c)/2;d+=`C${mx2} ${b} ${mx2} ${e} ${c} ${e}`;}
+ m+=`<path d="${d}" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 6" opacity=".9"/>`;
+ pts.forEach((p,i)=>{
+  const up=i%2===0,ly=up?p[1]-22:p[1]+34;
+  m+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===0||i===pts.length-1?9:7}" fill="${i===1?'#6cc3a0':'#ff7a62'}" stroke="#fff" stroke-width="3"/>`;
+  m+=`<text x="${p[0]}" y="${ly}" text-anchor="middle" fill="#fff" font-size="${narrow?12:15}" font-weight="600" style="paint-order:stroke;stroke:#0a2a4d;stroke-width:4px">${narrow?esc(stops[i].n.slice(0,5)+(stops[i].n.length>5?'.':'')):esc(stops[i].n)}</text>`;
+  if(!narrow)m+=`<text x="${p[0]}" y="${ly+(up?-18:18)}" text-anchor="middle" fill="#c4d4e8" font-size="13" style="paint-order:stroke;stroke:#0a2a4d;stroke-width:4px">${esc(stops[i].c)}${i?' · '+stops[i].k+' km':''}</text>`;
+ });
+ m+=`<text x="16" y="28" fill="#fff" font-size="15" font-weight="600">One van, 8 stops, 4 border crossings</text>`;
+ s.innerHTML=m;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>
