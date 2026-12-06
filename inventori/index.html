@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stok Ayam Gepuk Pak Gendut</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: busy kitchen counter — plain words, big buttons, no fuss.
+   IDEA: the stock card pinned by the kitchen door, with a red sambal stamp when something runs low.
+   PICTURE: the live stock list itself, each item a row with a fill bar against its minimum.
+   COLOUR and TYPE: sambal red ground on top, fried-chicken gold accent, banana-leaf green for "cukup"; Baloo 2 + Nunito Sans.
+   LAYOUT: red header band with alert, tabs, then the list; one column, thumb-sized controls. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf3,#1a1210);--card:light-dark(#ffffff,#261a17);--ink:light-dark(#2a1a14,#f7ece4);--mute:light-dark(#7a6358,#bfa89c);
+--line:light-dark(#efe2d6,#3a2a25);--red:#c62a1d;--red2:light-dark(#fde5e1,#4a1c17);--gold:#f4a81d;--gold2:light-dark(#fff1d2,#3d2c10);--leaf:light-dark(#2f7d3a,#6cc277)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05}
+header{background:var(--red);color:#fff;padding:20px max(4vw,16px) 0}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:clamp(28px,6vw,40px);margin:0;text-wrap:balance}
+.sub{opacity:.9;margin:2px 0 14px;font-size:15px}
+.alert{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 0 #8f1c12}
+.alert.ok{background:#e9f6ea;color:#1f5a27;box-shadow:0 4px 0 #8f1c12}
+.dot{flex:none;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 18px "Baloo 2",sans-serif}
+.alert.ok .dot{background:#2f7d3a}
+.alert b{display:block}.alert span{font-size:14px;color:#6b5348}
+.alert button{margin-left:auto;flex:none}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:transparent;color:#fff;border:0;padding:12px 16px;font:800 16px "Nunito Sans",sans-serif;border-radius:12px 12px 0 0;min-height:48px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--red)}
+nav .n{background:var(--gold);color:#2a1a14;border-radius:99px;padding:0 7px;font-size:13px;margin-left:4px}
+main{padding:16px max(4vw,16px) 60px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select{font:16px "Nunito Sans",sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.search{flex:1 1 220px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.chip{flex:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;min-height:40px;font:700 14px "Nunito Sans";cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:48px;font:800 16px "Nunito Sans",sans-serif;cursor:pointer;background:var(--gold);color:#2a1a14}
+.btn.red{background:var(--red);color:#fff}.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.item.low{border-color:var(--gold);background:var(--gold2)}.item.out{border-color:var(--red);background:var(--red2)}
+.nm{font-weight:800;font-size:17px}
+.meta{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.tag.low{background:var(--gold);color:#2a1a14}.tag.out{background:var(--red);color:#fff}
+.qty{text-align:right;white-space:nowrap}.qty .big{font-size:30px;font-weight:800}.qty small{color:var(--mute);margin-left:4px}
+.meter{grid-column:1/-1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--leaf);border-radius:99px;transition:width .3s}
+.item.low .meter i{background:var(--gold)}.item.out .meter i{background:var(--red)}
+.acts{grid-column:1/-1;display:flex;gap:8px}
+.acts .btn{flex:1;padding:8px}
+.pm{width:56px;flex:none !important;font-size:22px}
+.empty{text-align:center;color:var(--mute);padding:40px 10px;border:2px dashed var(--line);border-radius:16px}
+.note{font-size:13px;color:var(--mute);margin:8px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{font-size:13px;color:var(--mute)}
+td.r{text-align:right;white-space:nowrap}
+.plus{color:var(--leaf);font-weight:800}.minus{color:var(--red);font-weight:800}
+dialog{border:0;border-radius:20px;padding:0;width:min(440px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dl{padding:18px}
+.dl h2{margin:0 0 4px;font-size:26px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.seg button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 15px "Nunito Sans";cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.numin{font:800 34px "Baloo 2",sans-serif;text-align:center;min-height:64px}
+.quick{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.quick button{flex:1}
+.row{display:flex;gap:8px;margin-top:12px}.row>*{flex:1}
+label{font-size:14px;font-weight:700;display:block;margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preview{text-align:center;font-size:15px;color:var(--mute);margin-top:6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+pre{white-space:pre-wrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;font:15px/1.5 "Nunito Sans",sans-serif}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Ayam Gepuk Pak Gendut</h1>
+  <p class="sub">Stok kedai · Alam Damai</p>
+  <div class="alert" id="alert"><div class="dot">…</div><div><b>Memuatkan stok…</b><span>Sila tunggu sekejap</span></div></div>
+  <nav role="tablist">
+    <button role="tab" data-v="stok" aria-selected="true">Stok</button>
+    <button role="tab" data-v="beli" aria-selected="false">Perlu beli <span class="n" id="nb" hidden></span></button>
+    <button role="tab" data-v="log" aria-selected="false">Sejarah</button>
+    <button role="tab" data-v="urus" aria-selected="false">Urus barang</button>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+  <section id="v-stok">
+    <div class="bar">
+      <input class="search" id="q" type="search" placeholder="Cari barang… (cth: ayam, cili)" aria-label="Cari barang">
+      <input id="staff" style="flex:0 1 200px" placeholder="Nama staf" aria-label="Nama staf" autocomplete="name">
+    </div>
+    <div class="chips" id="cats"></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="v-beli" hidden>
+    <h2>Senarai perlu beli</h2>
+    <p class="note">Barang yang sama atau bawah paras minimum. Cadangan beli = cukupkan sampai 2× paras minimum.</p>
+    <div id="buy"></div>
+    <div class="row" id="buyacts">
+      <button class="btn" id="copy">Salin senarai</button>
+      <a class="btn red" id="wa" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;line-height:28px">Hantar WhatsApp</a>
+    </div>
+  </section>
+
+  <section id="v-log" hidden>
+    <h2>Sejarah keluar masuk</h2>
+    <p class="note">100 rekod terkini. Rekod lebih 90 hari dibuang automatik.</p>
+    <div id="logs"></div>
+  </section>
+
+  <section id="v-urus" hidden>
+    <h2>Urus barang</h2>
+    <p class="note">Tambah barang baru atau ubah unit / paras minimum. Paras minimum = bila stok sampai nombor ini, amaran keluar.</p>
+    <button class="btn red" id="add">+ Tambah barang baru</button>
+    <div id="mng" style="margin-top:12px"></div>
+  </section>
+</div></main>
+
+<dialog id="dq"><form class="dl" id="fq" method="dialog">
+  <h2 id="dqn">Barang</h2>
+  <div class="meta" id="dqc"></div>
+  <div class="seg" id="mode">
+    <button type="button" data-m="in" aria-pressed="true">+ Masuk</button>
+    <button type="button" data-m="out" aria-pressed="false">− Guna</button>
+    <button type="button" data-m="set" aria-pressed="false">= Kira semula</button>
+  </div>
+  <input class="numin" id="amt" type="number" inputmode="decimal" min="0" step="any" aria-label="Jumlah" required>
+  <div class="quick" id="quick"></div>
+  <div class="preview" id="prev"></div>
+  <label for="nt">Nota (pilihan)</label>
+  <input id="nt" placeholder="cth: beli dari pasar, rosak, dll">
+  <div class="row"><button type="button" class="btn ghost" id="cq">Batal</button><button class="btn red" id="sq">Simpan</button></div>
+</form></dialog>
+
+<dialog id="di"><form class="dl" id="fi" method="dialog">
+  <h2 id="din">Barang baru</h2>
+  <label for="iname">Nama barang</label><input id="iname" required maxlength="60">
+  <div class="grid2">
+    <div><label for="iunit">Unit</label><input id="iunit" required maxlength="20" placeholder="kg, ekor, pek"></div>
+    <div><label for="icat">Kategori</label><input id="icat" list="catl" maxlength="30" placeholder="Bahan mentah"><datalist id="catl"></datalist></div>
+    <div><label for="imin">Paras minimum</label><input id="imin" type="number" inputmode="decimal" min="0" step="any" required></div>
+    <div><label for="iqty">Stok sekarang</label><input id="iqty" type="number" inputmode="decimal" min="0" step="any" required></div>
+  </div>
+  <div class="row"><button type="button" class="btn ghost" id="del" hidden>Padam</button><button type="button" class="btn ghost" id="ci">Batal</button><button class="btn red">Simpan</button></div>
+</form></dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{n=Number(n)||0;return Number.isInteger(n)?String(n):n.toFixed(2).replace(/\.?0+$/,'')};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let db=null,items=[],logs=[],cat='Semua',view='stok',cur=null,mode='in',editId=null,canWrite=true,loaded=false;
+
+const staff=$('#staff');staff.value=ls.get('staff')||'';
+staff.addEventListener('change',()=>ls.set('staff',staff.value.trim()));
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)}
+const status=it=>it.qty<=0?'out':it.qty<=it.min?'low':'ok';
+const lows=()=>items.filter(i=>status(i)!=='ok').sort((a,b)=>(a.qty/(a.min||1))-(b.qty/(b.min||1)));
+
+function setAlert(){
+  const a=$('#alert');
+  if(!loaded)return;
+  const l=lows(),out=l.filter(i=>status(i)==='out').length;
+  $('#nb').hidden=!l.length;$('#nb').textContent=l.length;
+  document.title=(l.length?`(${l.length}) `:'')+'Stok Ayam Gepuk Pak Gendut';
+  if(!items.length){a.className='alert';a.innerHTML='<div class="dot">+</div><div><b>Belum ada barang</b><span>Tambah barang di tab "Urus barang"</span></div>';return}
+  if(!l.length){a.className='alert ok';a.innerHTML='<div class="dot">✓</div><div><b>Semua stok cukup</b><span>'+items.length+' barang dipantau</span></div>';return}
+  const names=l.slice(0,3).map(i=>esc(i.name)).join(', ')+(l.length>3?` +${l.length-3} lagi`:'');
+  a.className='alert';
+  a.innerHTML=`<div class="dot">${l.length}</div><div><b>${l.length} barang perlu tambah stok${out?` (${out} habis)`:''}</b><span>${names}</span></div><button class="btn red" data-go="beli">Lihat</button>`;
+}
+
+function renderCats(){
+  const cs=['Semua','Rendah',...[...new Set(items.map(i=>i.cat||'Lain-lain'))].sort()];
+  if(!cs.includes(cat))cat='Semua';
+  $('#cats').innerHTML=cs.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
+  $('#catl').innerHTML=cs.slice(2).map(c=>`<option value="${esc(c)}">`).join('');
+}
+
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase();
+  let v=items.filter(i=>(!q||i.name.toLowerCase().includes(q))&&(cat==='Semua'||(cat==='Rendah'?status(i)!=='ok':(i.cat||'Lain-lain')===cat)));
+  const L=$('#list');
+  if(!loaded){L.innerHTML='<div class="empty">Memuatkan…</div>';return}
+  if(!v.length){L.innerHTML=`<div class="empty">${items.length?'Tiada barang sepadan.':'Belum ada barang. Pergi ke <b>Urus barang</b> untuk tambah.'}</div>`;return}
+  L.innerHTML=v.map(i=>{const s=status(i),pct=Math.min(100,i.min>0?i.qty/(i.min*2)*100:100);
+    return `<div class="item ${s==='ok'?'':s}">
+      <div><div class="nm">${esc(i.name)}${s==='out'?'<span class="tag out">HABIS</span>':s==='low'?'<span class="tag low">RENDAH</span>':''}</div>
+      <div class="meta">${['Min '+fmt(i.min)+' '+esc(i.unit),i.by?'oleh '+esc(i.by):'',i.upd?ago(i.upd):''].filter(Boolean).join(' · ')}</div></div>
+      <div class="qty"><span class="big">${fmt(i.qty)}</span><small>${esc(i.unit)}</small></div>
+      <div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <div class="acts"><button class="btn ghost pm" data-q="${esc(i.id)}" data-d="-1" aria-label="Tolak 1 ${esc(i.name)}" ${canWrite?'':'disabled'}>−</button>
+      <button class="btn" data-k="${esc(i.id)}" ${canWrite?'':'disabled'}>Kemaskini stok</button>
+      <button class="btn ghost pm" data-q="${esc(i.id)}" data-d="1" aria-label="Tambah 1 ${esc(i.name)}" ${canWrite?'':'disabled'}>+</button></div></div>`}).join('');
+}
+function ago(t){const m=Math.round((Date.now()-t)/60000);if(m<1)return'baru tadi';if(m<60)return m+' min lalu';const h=Math.round(m/60);if(h<24)return h+' jam lalu';return Math.round(h/24)+' hari lalu'}
+function when(t){const d=new Date(t);return d.toLocaleDateString('ms-MY',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}
+
+function buyText(){const l=lows();return 'Senarai beli — Ayam Gepuk Pak Gendut\n'+new Date().toLocaleDateString('ms-MY')+'\n\n'+l.map(i=>`• ${i.name}: ${fmt(Math.max(i.min*2-i.qty,i.min||1))} ${i.unit} (baki ${fmt(i.qty)})`).join('\n')}
+function renderBuy(){
+  const l=lows(),B=$('#buy');$('#buyacts').hidden=!l.length;
+  if(!l.length){B.innerHTML='<div class="empty">Tiada barang perlu dibeli sekarang. 👍</div>';return}
+  B.innerHTML=`<table class="stack"><thead><tr><th>Barang</th><th>Baki</th><th>Min</th><th>Cadangan beli</th></tr></thead><tbody>${l.map(i=>`<tr><td><b>${esc(i.name)}</b>${status(i)==='out'?'<span class="tag out">HABIS</span>':''}</td><td class="r">${fmt(i.qty)} ${esc(i.unit)}</td><td class="r">${fmt(i.min)} ${esc(i.unit)}</td><td class="r"><b>${fmt(Math.max(i.min*2-i.qty,i.min||1))} ${esc(i.unit)}</b></td></tr>`).join('')}</tbody></table>`;
+  $('#wa').href='https://wa.me/?text='+encodeURIComponent(buyText());
+}
+function renderLogs(){
+  const L=$('#logs');
+  if(!logs.length){L.innerHTML='<div class="empty">Belum ada rekod.</div>';return}
+  L.innerHTML=`<table class="stack"><thead><tr><th>Masa</th><th>Barang</th><th>Perubahan</th><th>Baki</th><th>Staf</th><th>Nota</th></tr></thead><tbody>${logs.map(g=>{const d=Number(g.d)||0;
+    return `<tr><td>${esc(when(g.t))}</td><td>${esc(g.name)}</td><td class="r ${d>=0?'plus':'minus'}">${g.m==='set'?'= ':d>=0?'+':''}${g.m==='set'?fmt(g.qty):fmt(d)} ${esc(g.unit)}</td><td class="r">${fmt(g.qty)}</td><td>${esc(g.by||'-')}</td><td>${esc(g.note||'')}</td></tr>`}).join('')}</tbody></table>`;
+}
+function renderMng(){
+  const M=$('#mng');
+  if(!items.length){M.innerHTML='<div class="empty">Belum ada barang.</div>';return}
+  M.innerHTML=`<table class="stack"><thead><tr><th>Barang</th><th>Kategori</th><th>Unit</th><th>Min</th><th></th></tr></thead><tbody>${items.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td>${esc(i.cat||'Lain-lain')}</td><td>${esc(i.unit)}</td><td class="r">${fmt(i.min)}</td><td class="r"><button class="btn ghost" data-e="${esc(i.id)}" ${canWrite?'':'disabled'}>Ubah</button></td></tr>`).join('')}</tbody></table>`;
+}
+function render(){setAlert();renderCats();renderList();renderBuy();renderLogs();renderMng()}
+
+function show(v){view=v;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);
+  for(const s of ['stok','beli','log','urus'])$('#v-'+s).hidden=s!==v;
+  if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+$('#alert').addEventListener('click',e=>{if(e.target.closest('[data-go]'))show('beli')});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['stok','beli','log','urus'].includes(h))show(h)});
+{const h=location.hash.slice(1);if(['stok','beli','log','urus'].includes(h))show(h)}
+
+$('#q').addEventListener('input',renderList);
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;renderCats();renderList()}});
+
+async function change(it,m,amt,note){
+  if(!db){toast('Tiada sambungan ke pangkalan data');return}
+  const who=staff.value.trim();if(!who){toast('Sila isi nama staf dulu');staff.focus();return false}
+  const old=Number(it.qty)||0;let q=m==='in'?old+amt:m==='out'?old-amt:amt;q=Math.max(0,Math.round(q*100)/100);
+  const t=Date.now();
+  try{await db.doc('items/'+it.id).update({qty:q,upd:t,by:who});
+    await db.collection('log').add({item:it.id,name:it.name,unit:it.unit,m,d:Math.round((q-old)*100)/100,qty:q,by:who,note:note||'',t});
+    if(q<=it.min&&old>it.min)toast(`⚠ ${it.name} sudah rendah! Baki ${fmt(q)} ${it.unit}`);else toast('Disimpan: '+it.name+' = '+fmt(q)+' '+it.unit);
+    return true}
+  catch(e){fail(e);return false}
+}
+function fail(e){if(e&&e.code==='invalid_argument'){canWrite=false;render();toast('Anda hanya boleh lihat. Minta pemilik beri akses Contributor.')}else if(e&&e.code==='quota_exceeded')toast('Storan penuh. Padam rekod lama.');else toast('Gagal simpan. Cuba lagi.')}
+
+$('#list').addEventListener('click',async e=>{
+  const p=e.target.closest('[data-q]'),k=e.target.closest('[data-k]');
+  if(p){const it=items.find(i=>i.id===p.dataset.q);if(!it)return;p.disabled=true;await change(it,p.dataset.d>0?'in':'out',1,'');p.disabled=false}
+  if(k)openQ(k.dataset.k)});
+
+function setMode(m){mode=m;for(const b of document.querySelectorAll('#mode button'))b.setAttribute('aria-pressed',b.dataset.m===m);preview()}
+function openQ(id){cur=items.find(i=>i.id===id);if(!cur)return;
+  $('#dqn').textContent=cur.name;$('#dqc').textContent=`Stok sekarang: ${fmt(cur.qty)} ${cur.unit} · Min ${fmt(cur.min)}`;
+  $('#amt').value='';$('#nt').value='';setMode('in');
+  $('#quick').innerHTML=[1,2,5,10,20].map(n=>`<button type="button" class="btn ghost" data-n="${n}">${n}</button>`).join('');
+  $('#dq').showModal();setTimeout(()=>$('#amt').focus(),50)}
+function preview(){if(!cur)return;const a=parseFloat($('#amt').value);const P=$('#prev');
+  if(isNaN(a)){P.textContent=mode==='set'?'Masukkan jumlah sebenar yang dikira':'Masukkan jumlah';return}
+  const q=Math.max(0,mode==='in'?cur.qty+a:mode==='out'?cur.qty-a:a);
+  P.textContent=`Baki selepas: ${fmt(q)} ${cur.unit}`+(q<=cur.min?' — RENDAH ⚠':'')}
+$('#mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)});
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){$('#amt').value=b.dataset.n;preview()}});
+$('#amt').addEventListener('input',preview);
+$('#cq').addEventListener('click',()=>$('#dq').close());
+$('#fq').addEventListener('submit',async e=>{e.preventDefault();const a=parseFloat($('#amt').value);if(isNaN(a)||a<0)return;
+  $('#sq').disabled=true;const ok=await change(cur,mode,a,$('#nt').value.trim());$('#sq').disabled=false;if(ok)$('#dq').close()});
+
+function openI(id){editId=id||null;const it=items.find(i=>i.id===id)||{name:'',unit:'',cat:'',min:'',qty:''};
+  $('#din').textContent=id?'Ubah barang':'Barang baru';
+  $('#iname').value=it.name;$('#iunit').value=it.unit;$('#icat').value=it.cat||'';$('#imin').value=id?it.min:'';$('#iqty').value=id?it.qty:'';
+  $('#del').hidden=!id;$('#di').showModal()}
+$('#add').addEventListener('click',()=>openI());
+$('#mng').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)openI(b.dataset.e)});
+$('#ci').addEventListener('click',()=>$('#di').close());
+$('#del').addEventListener('click',async()=>{const b=$('#del');
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Pasti padam?';setTimeout(()=>{b.dataset.sure='';b.textContent='Padam'},3000);return}
+  try{await db.doc('items/'+editId).delete();$('#di').close();toast('Barang dipadam')}catch(e){fail(e)}});
+$('#fi').addEventListener('submit',async e=>{e.preventDefault();if(!db)return;
+  const body={name:$('#iname').value.trim(),unit:$('#iunit').value.trim(),cat:$('#icat').value.trim()||'Lain-lain',min:Number($('#imin').value)||0,qty:Number($('#iqty').value)||0,upd:Date.now(),by:staff.value.trim()};
+  if(!body.name||!body.unit)return;
+  try{if(editId)await db.doc('items/'+editId).update(body);else await db.collection('items').add(body);$('#di').close();toast('Disimpan')}catch(e){fail(e)}});
+
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(buyText());toast('Senarai disalin')}catch(e){toast('Tidak dapat salin');}});
+
+render();
+(async()=>{
+  db=await claude.use('db');
+  if(!db){loaded=true;$('#alert').innerHTML='<div class="dot">!</div><div><b>Tidak dapat sambung</b><span>Sila log masuk ke Claude untuk guna stok ini</span></div>';renderList();return}
+  try{const u=await claude.use('user');if(u){const c=await u.can('data.write');if(c===false)canWrite=false}}catch(e){}
+  const timer=setTimeout(()=>{if(!loaded){$('#alert').innerHTML='<div class="dot">!</div><div><b>Sambungan perlahan</b><span>Data belum sampai. Semak internet.</span></div>'}},10000);
+  db.collection('items').onSnapshot(s=>{
+    items=s.docs.map(d=>{const x=d.data();return{id:d.id,name:String(x.name||''),unit:String(x.unit||''),cat:String(x.cat||'Lain-lain'),qty:Number(x.qty)||0,min:Number(x.min)||0,upd:Number(x.upd)||0,by:String(x.by||'')}}).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
+    if(!s.metadata.fromCache){loaded=true;clearTimeout(timer)}else if(s.size)loaded=true;
+    render()},e=>{loaded=true;clearTimeout(timer);render()});
+  db.collection('log').orderBy('t','desc').limit(100).onSnapshot(s=>{logs=s.docs.map(d=>d.data());renderLogs()},()=>{});
+  if(canWrite){try{const old=await db.collection('log').where('t','<',Date.now()-90*864e5).limit(50).get();for(const d of old.docs)await db.doc('log/'+d.id).delete()}catch(e){}}
+})();
+}
+</script>
+</body>
+</html>
