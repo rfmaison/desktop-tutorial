@@ -57,6 +57,8 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
 .item.low .meter i{background:var(--gold)}.item.out .meter i{background:var(--red)}
 .acts{grid-column:1/-1;display:flex;gap:8px}
 .acts .btn{flex:1;padding:8px}
+.grp{font:800 20px 'Baloo 2',sans-serif;margin:14px 0 0;color:var(--red)}.grp:first-child{margin-top:0}
+.sup{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}.suph{display:flex;align-items:baseline;gap:10px}.suph h3{margin:0;font:800 20px 'Baloo 2',sans-serif;color:var(--red)}.sup table{border-radius:0}
 .pm{width:56px;flex:none !important;font-size:22px}
 .empty{text-align:center;color:var(--mute);padding:40px 10px;border:2px dashed var(--line);border-radius:16px}
 .note{font-size:13px;color:var(--mute);margin:8px 0}
@@ -111,11 +113,11 @@ pre{white-space:pre-wrap;background:var(--card);border:2px solid var(--line);bor
 
   <section id="v-beli" hidden>
     <h2>Senarai perlu beli</h2>
-    <p class="note">Barang yang sama atau bawah paras minimum. Cadangan beli = cukupkan sampai 2× paras minimum.</p>
+    <p class="note">Barang yang sama atau bawah paras minimum, ikut pembekal. Cadangan beli = cukupkan sampai 2× paras minimum.</p>
     <div id="buy"></div>
     <div class="row" id="buyacts">
-      <button class="btn" id="copy">Salin senarai</button>
-      <a class="btn red" id="wa" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;line-height:28px">Hantar WhatsApp</a>
+      <button class="btn" id="copy">Salin semua</button>
+      <a class="btn red" id="wa" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;line-height:28px">WhatsApp semua</a>
     </div>
   </section>
 
@@ -154,7 +156,7 @@ pre{white-space:pre-wrap;background:var(--card);border:2px solid var(--line);bor
   <label for="iname">Nama barang</label><input id="iname" required maxlength="60">
   <div class="grid2">
     <div><label for="iunit">Unit</label><input id="iunit" required maxlength="20" placeholder="kg, ekor, pek"></div>
-    <div><label for="icat">Kategori</label><input id="icat" list="catl" maxlength="30" placeholder="Bahan mentah"><datalist id="catl"></datalist></div>
+    <div><label for="icat">Pembekal</label><input id="icat" list="catl" maxlength="30" placeholder="cth: HQ, Rakan"><datalist id="catl"></datalist></div>
     <div><label for="imin">Paras minimum</label><input id="imin" type="number" inputmode="decimal" min="0" step="any" required></div>
     <div><label for="iqty">Stok sekarang</label><input id="iqty" type="number" inputmode="decimal" min="0" step="any" required></div>
   </div>
@@ -169,7 +171,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>{n=Number(n)||0;return Number.isInteger(n)?String(n):n.toFixed(2).replace(/\.?0+$/,'')};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let db=null,items=[],logs=[],cat='Semua',view='stok',cur=null,mode='in',editId=null,canWrite=true,loaded=false;
+let catOrd=()=>0,db=null,items=[],logs=[],cat='Semua',view='stok',cur=null,mode='in',editId=null,canWrite=true,loaded=false;
 
 const staff=$('#staff');staff.value=ls.get('staff')||'';
 staff.addEventListener('change',()=>ls.set('staff',staff.value.trim()));
@@ -192,7 +194,7 @@ function setAlert(){
 }
 
 function renderCats(){
-  const cs=['Semua','Rendah',...[...new Set(items.map(i=>i.cat||'Lain-lain'))].sort()];
+  const cs=['Semua','Rendah',...new Set(items.map(i=>i.cat||'Lain-lain'))];
   if(!cs.includes(cat))cat='Semua';
   $('#cats').innerHTML=cs.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
   $('#catl').innerHTML=cs.slice(2).map(c=>`<option value="${esc(c)}">`).join('');
@@ -204,8 +206,9 @@ function renderList(){
   const L=$('#list');
   if(!loaded){L.innerHTML='<div class="empty">Memuatkan…</div>';return}
   if(!v.length){L.innerHTML=`<div class="empty">${items.length?'Tiada barang sepadan.':'Belum ada barang. Pergi ke <b>Urus barang</b> untuk tambah.'}</div>`;return}
-  L.innerHTML=v.map(i=>{const s=status(i),pct=Math.min(100,i.min>0?i.qty/(i.min*2)*100:100);
-    return `<div class="item ${s==='ok'?'':s}">
+  let last='';
+  L.innerHTML=v.map(i=>{const s=status(i),hd=i.cat!==last?`<h3 class="grp">${esc(i.cat)}</h3>`:'',pct=Math.min(100,i.min>0?i.qty/(i.min*2)*100:100);last=i.cat;
+    return hd+`<div class="item ${s==='ok'?'':s}">
       <div><div class="nm">${esc(i.name)}${s==='out'?'<span class="tag out">HABIS</span>':s==='low'?'<span class="tag low">RENDAH</span>':''}</div>
       <div class="meta">${['Min '+fmt(i.min)+' '+esc(i.unit),i.by?'oleh '+esc(i.by):'',i.upd?ago(i.upd):''].filter(Boolean).join(' · ')}</div></div>
       <div class="qty"><span class="big">${fmt(i.qty)}</span><small>${esc(i.unit)}</small></div>
@@ -217,13 +220,18 @@ function renderList(){
 function ago(t){const m=Math.round((Date.now()-t)/60000);if(m<1)return'baru tadi';if(m<60)return m+' min lalu';const h=Math.round(m/60);if(h<24)return h+' jam lalu';return Math.round(h/24)+' hari lalu'}
 function when(t){const d=new Date(t);return d.toLocaleDateString('ms-MY',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}
 
-function buyText(){const l=lows();return 'Senarai beli — Ayam Gepuk Pak Gendut\n'+new Date().toLocaleDateString('ms-MY')+'\n\n'+l.map(i=>`• ${i.name}: ${fmt(Math.max(i.min*2-i.qty,i.min||1))} ${i.unit} (baki ${fmt(i.qty)})`).join('\n')}
+const sug=i=>Math.max(i.min*2-i.qty,i.min||1);
+const bySup=()=>{const m=new Map();for(const i of lows()){const k=i.cat||'Lain-lain';if(!m.has(k))m.set(k,[]);m.get(k).push(i)}return [...m.entries()].sort((x,y)=>catOrd(x[0])-catOrd(y[0]))};
+function buyText(sup){const g=bySup().filter(([k])=>!sup||k===sup);return 'Senarai beli — Ayam Gepuk Pak Gendut Alam Damai\n'+new Date().toLocaleDateString('ms-MY')+'\n'+g.map(([k,l])=>'\n*'+k+'*\n'+l.map(i=>`• ${i.name}: ${fmt(sug(i))} ${i.unit} (baki ${fmt(i.qty)})`).join('\n')).join('\n')}
 function renderBuy(){
-  const l=lows(),B=$('#buy');$('#buyacts').hidden=!l.length;
-  if(!l.length){B.innerHTML='<div class="empty">Tiada barang perlu dibeli sekarang. 👍</div>';return}
-  B.innerHTML=`<table class="stack"><thead><tr><th>Barang</th><th>Baki</th><th>Min</th><th>Cadangan beli</th></tr></thead><tbody>${l.map(i=>`<tr><td><b>${esc(i.name)}</b>${status(i)==='out'?'<span class="tag out">HABIS</span>':''}</td><td class="r">${fmt(i.qty)} ${esc(i.unit)}</td><td class="r">${fmt(i.min)} ${esc(i.unit)}</td><td class="r"><b>${fmt(Math.max(i.min*2-i.qty,i.min||1))} ${esc(i.unit)}</b></td></tr>`).join('')}</tbody></table>`;
+  const g=bySup(),B=$('#buy');$('#buyacts').hidden=!g.length;
+  if(!g.length){B.innerHTML='<div class="empty">Tiada barang perlu dibeli sekarang.</div>';return}
+  B.innerHTML=g.map(([k,l])=>`<div class="sup"><div class="suph"><h3>${esc(k)}</h3><span class="meta">${l.length} barang</span></div>
+  <table class="stack"><thead><tr><th>Barang</th><th>Baki</th><th>Min</th><th>Cadangan beli</th></tr></thead><tbody>${l.map(i=>`<tr><td><b>${esc(i.name)}</b>${status(i)==='out'?'<span class="tag out">HABIS</span>':''}</td><td class="r">${fmt(i.qty)} ${esc(i.unit)}</td><td class="r">${fmt(i.min)} ${esc(i.unit)}</td><td class="r"><b>${fmt(sug(i))} ${esc(i.unit)}</b></td></tr>`).join('')}</tbody></table>
+  <div class="row"><button class="btn ghost" data-cp="${esc(k)}">Salin</button><a class="btn" style="text-align:center;text-decoration:none;line-height:28px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(buyText(k))}">WhatsApp ${esc(k)}</a></div></div>`).join('');
   $('#wa').href='https://wa.me/?text='+encodeURIComponent(buyText());
 }
+$('#buy').addEventListener('click',async e=>{const b=e.target.closest('[data-cp]');if(!b)return;try{await navigator.clipboard.writeText(buyText(b.dataset.cp));toast('Senarai '+b.dataset.cp+' disalin')}catch(er){toast('Tidak dapat salin')}});
 function renderLogs(){
   const L=$('#logs');
   if(!logs.length){L.innerHTML='<div class="empty">Belum ada rekod.</div>';return}
@@ -233,7 +241,7 @@ function renderLogs(){
 function renderMng(){
   const M=$('#mng');
   if(!items.length){M.innerHTML='<div class="empty">Belum ada barang.</div>';return}
-  M.innerHTML=`<table class="stack"><thead><tr><th>Barang</th><th>Kategori</th><th>Unit</th><th>Min</th><th></th></tr></thead><tbody>${items.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td>${esc(i.cat||'Lain-lain')}</td><td>${esc(i.unit)}</td><td class="r">${fmt(i.min)}</td><td class="r"><button class="btn ghost" data-e="${esc(i.id)}" ${canWrite?'':'disabled'}>Ubah</button></td></tr>`).join('')}</tbody></table>`;
+  M.innerHTML=`<table class="stack"><thead><tr><th>Barang</th><th>Pembekal</th><th>Unit</th><th>Min</th><th></th></tr></thead><tbody>${items.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td>${esc(i.cat||'Lain-lain')}</td><td>${esc(i.unit)}</td><td class="r">${fmt(i.min)}</td><td class="r"><button class="btn ghost" data-e="${esc(i.id)}" ${canWrite?'':'disabled'}>Ubah</button></td></tr>`).join('')}</tbody></table>`;
 }
 function render(){setAlert();renderCats();renderList();renderBuy();renderLogs();renderMng()}
 
@@ -307,7 +315,7 @@ render();
   try{const u=await claude.use('user');if(u){const c=await u.can('data.write');if(c===false)canWrite=false}}catch(e){}
   const timer=setTimeout(()=>{if(!loaded){$('#alert').innerHTML='<div class="dot">!</div><div><b>Sambungan perlahan</b><span>Data belum sampai. Semak internet.</span></div>'}},10000);
   db.collection('items').onSnapshot(s=>{
-    items=s.docs.map(d=>{const x=d.data();return{id:d.id,name:String(x.name||''),unit:String(x.unit||''),cat:String(x.cat||'Lain-lain'),qty:Number(x.qty)||0,min:Number(x.min)||0,upd:Number(x.upd)||0,by:String(x.by||'')}}).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
+    items=s.docs.map(d=>{const x=d.data();return{id:d.id,name:String(x.name||''),unit:String(x.unit||''),cat:String(x.cat||'Lain-lain'),qty:Number(x.qty)||0,min:Number(x.min)||0,upd:Number(x.upd)||0,by:String(x.by||''),o:Number.isFinite(x.o)?x.o:9999}});const co={};for(const i of items)co[i.cat]=Math.min(co[i.cat]??1e9,i.o);catOrd=k=>co[k]??1e9;items.sort((a,b)=>catOrd(a.cat)-catOrd(b.cat)||a.cat.localeCompare(b.cat)||a.o-b.o||a.name.localeCompare(b.name));
     if(!s.metadata.fromCache){loaded=true;clearTimeout(timer)}else if(s.size)loaded=true;
     render()},e=>{loaded=true;clearTimeout(timer);render()});
   db.collection('log').orderBy('t','desc').limit(100).onSnapshot(s=>{logs=s.docs.map(d=>d.data());renderLogs()},()=>{});
