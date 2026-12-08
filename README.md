@@ -1,32 +1,29 @@
-# Team Agent: one AI assistant for your whole team
+# Happy Hive AI Team: Muslim EduHive Sdn Bhd
 
-This project sets up a team of Claude agents that anyone on your team can talk to. The **Team Lead** (Claude Opus 5.5) answers questions and plans the work. It hands substantial jobs to **11 specialists** (Claude Sonnet 5.5), checks what they produce, and gives you the combined result, including files such as DOCX, XLSX, PPTX, CSV, charts and code.
+An AI assistant for the whole Happy Hive team: directors, principals, teachers, ustazah, therapists, admin and marketing. You talk to the **Happy Hive Assistant** (Claude Opus 5.5) in Bahasa Melayu or English. It answers quick questions itself, hands bigger jobs to **9 specialist agents** (Claude Sonnet 5.5), checks their work, and gives you the result, often as ready-to-use files (DOCX, XLSX, PPTX, PDF, charts).
 
-| Specialist | What to ask it for |
+| Specialist | Example requests |
 |---|---|
-| Engineering | code, code review, debugging, system design, tests, runbooks, post-mortems |
-| Sales | account and call briefs, outreach emails, objection handling, proposals, deal and pipeline reviews |
-| Marketing | campaign plans, blog posts, ad and landing-page copy, social posts, SEO outlines, performance reports |
-| Customer Support | ticket replies, ticket triage, knowledge-base articles, escalation summaries |
-| People & HR | job descriptions, interview kits, onboarding plans, policies, review drafts, org plans |
-| Finance | budgets, forecasts, variance analysis, P&L and cash summaries, unit economics, reconciliation |
-| Operations | SOPs, project plans, status reports, vendor comparisons, risk registers, meeting minutes |
-| Product | PRDs, user stories, RICE prioritisation, sprint plans, research synthesis, release notes |
-| Legal | first-pass contract and NDA review, compliance checklists, policy summaries (not legal advice) |
-| Data Analyst | data cleaning, metrics, trends, charts, SQL |
-| Writer & Editor | announcements, memos, reports, slide decks, translation, editing |
+| Curriculum & Teaching | "Rancangan pengajaran mingguan tema 'Haiwan Ciptaan Allah' untuk kelas 5 tahun", Iqra' and doa activities, worksheets, assessment checklists |
+| Parent Relations & Admissions | WhatsApp replies to enquiries, admissions follow-ups, welcome packs, circulars, newsletters, complaint replies |
+| Marketing & Social Media | intake-season campaigns, monthly content calendars, Instagram/TikTok scripts, ads, flyers, Google review replies |
+| Child Development & Therapy Support | progress reports from teacher notes, report cards, individual goals, home activities (drafts for the therapist to review) |
+| People & Teacher Development | job ads for teachers, caregivers and ustazah; interview kits; onboarding; training modules; rosters; appraisals |
+| Finance & Fees | fee schedules, arrears tracking, branch budgets and P&L, cash flow, break-even for a new branch |
+| Operations & Compliance | SOPs (pick-up, illness, incidents, fire drills), JKM/KPM inspection checklists, halal weekly menus, branch-opening plans |
+| Data & Reports | enrolment, attendance, enquiry conversion, fee collection, branch comparisons, dashboards |
+| Writer, Translator & Designer | official letters, certificates, graduation and majlis khatam Iqra' programmes, emcee scripts, slides, BM/English translation |
 
-The agents run on **Claude Managed Agents** (beta). Anthropic hosts the agent loop and a private sandbox for each chat, where the agents can run code and create files. Billing is per token plus session runtime ($0.08/hour). Each chat has a spend cap (default $10). Session history is kept until you delete it.
+Built-in safeguards for an Islamic childcare business:
+- **Islamic content:** verses, hadith and doa must come with their source and are marked for the ustazah to check.
+- **Children's privacy:** drafts use first names only, and nothing about a child goes into public content without parental consent (PDPA 2010).
+- **No diagnosis:** therapy documents are drafts for the therapist to review.
+- **No unauthorised commitments:** the agents won't promise discounts, refunds or places in class.
+- **Regulation:** licensing and staffing points are flagged for checking with JKM, KPM or the relevant authority.
 
-## Layout
+## Fill in the brand profile first
 
-```
-agents/team-lead.md        # coordinator: its system prompt plus the list of specialists it can call
-agents/<specialist>.md     # one file per specialist: model, tools, system prompt
-environments/team.yaml     # the sandbox the agents run in
-team_agent.py              # terminal chat client your team uses
-claude-lock.json           # written by `ant apply`; commit it
-```
+`company/brand-profile.md` is the agents' only source of facts about Muslim EduHive and Happy Hive. I drafted it from public listings (branches at Mutiara Heights, Bangi and Petaling Utama, Taman OUG; taska, preschool and therapy services; a parent app). Fill in every `<placeholder>` and check every **[CONFIRM]** line: branches, programmes and fees, contacts, brand colours and voice. The chat client attaches this file to every new chat automatically, so updates take effect in the next chat.
 
 ## Setup (once)
 
@@ -48,7 +45,7 @@ claude-lock.json           # written by `ant apply`; commit it
    ant auth login
    ```
 
-3. Preview what will be created, then create the agents and the environment:
+3. Preview, then create the agents and environment:
 
    ```bash
    ant apply --dry-run agents/team-lead.md environments/team.yaml
@@ -58,7 +55,7 @@ claude-lock.json           # written by `ant apply`; commit it
    ant apply agents/team-lead.md environments/team.yaml
    ```
 
-   This also creates every specialist that the Team Lead lists. The IDs are recorded in `claude-lock.json`; commit that file.
+   This creates all 9 specialists as well. Commit the `claude-lock.json` it writes.
 
 ## Use it
 
@@ -67,32 +64,32 @@ python team_agent.py
 ```
 
 ```bash
-python team_agent.py --upload sales_q3.csv contract.pdf
+python team_agent.py --upload pemerhatian-kelas-5-tahun.xlsx
 ```
 
 ```bash
-python team_agent.py --ask "Write a job description for a senior backend engineer"
+python team_agent.py --ask "Tulis 3 caption Instagram untuk open day intake 2027 cawangan Bangi"
 ```
 
 ```bash
 python team_agent.py --session sesn_...
 ```
 
-The four commands start a chat, start one with files attached (the agents see them under `/mnt/session/uploads/`), ask a single question, and resume an earlier chat.
+These commands start a chat, start one with files attached (the agents see them under `/mnt/session/uploads/`), ask a single question, and resume an earlier chat.
 
-In a chat, type `/files` to download everything the team created to `./outputs/<session>/`. Ctrl+C interrupts the agents, and `/quit` leaves (you can resume later). Each chat prints a Console link where you can watch every agent work live.
+In a chat, `/files` downloads what the team created to `./outputs/<session>/`, Ctrl+C interrupts, and `/quit` leaves. Each chat prints a Console link where you can watch every agent work live.
 
-Example requests:
-- "Plan the launch of our new mobile app: PRD, marketing campaign, support FAQ and a launch budget." The Lead runs Product, Marketing, Support and Finance in parallel and merges the results.
-- "Here are 60 support tickets (tickets.csv). Triage them and draft replies." The Lead starts a batch workflow run.
-- "Review this NDA and list the risky clauses." (Legal)
+Ideas to try:
+- "Upload: teacher observation notes for 25 children. Write each child's end-of-year progress report in BM." This runs as a batch, one report per child.
+- "Plan our 2027 intake open day at Mutiara Heights: Instagram campaign, WhatsApp follow-up messages, event programme, budget and SOP for the day."
+- "Our Petaling Utama branch has 38 children and fee arrears of RM 9,400 (spreadsheet attached). Analyse it and draft polite reminder messages."
+- "Draft a halal 4-week menu for the taska, for ages 2–4, with allergy notes."
+- "Buat modul latihan 1 jam untuk guru baharu tentang cara mengajar doa harian melalui permainan."
 
-## Changing the team
+## Things to know
 
-Edit a file in `agents/`, then run `ant apply agents/team-lead.md environments/team.yaml` again. Each agent gets a new version, and new chats use it. To add a specialist, create `agents/<name>.md` (copy an existing one) and add `- ./<name>.md` to `predefined_agents` in `team-lead.md`. The team can have at most 20 specialists.
-
-**Web access is off.** The agents work only from what you paste or upload. To let them research online, set `web_search` and `web_fetch` to `enabled: true` in the agents that need it. Then either list the allowed sites under `networking.allowed_hosts` in `environments/team.yaml`, or set `networking.type: unrestricted`. Unrestricted gives the sandbox full internet access, so keep secrets out of uploads if you choose it.
-
-**Connecting company tools** (Slack, Google Drive, Jira, HubSpot, GitHub and others) works through MCP servers. Add them to an agent's `mcp_servers`, and store their credentials in a vault.
-
-**Cost controls.** Use `--budget` to set the cap for each chat. Workflow runs (batch jobs over many items) use more tokens. To turn them off, set `workflows: {type: disabled}` in `team-lead.md`. To lower specialist cost further, switch their `model` to `claude-haiku-5-5`.
+- **Cost:** this runs on Claude Managed Agents (beta), where Anthropic hosts the agents and their sandbox. You pay per token plus $0.08/hour of chat time. Each chat has a spend cap (default USD 10; change it with `--budget`). Batch jobs over many items use more. To turn them off, set `workflows: {type: disabled}` in `agents/team-lead.md`. To cut specialist cost, switch their `model` to `claude-haiku-5-5`.
+- **Data:** chat history and uploaded files are kept on Anthropic's platform until you delete them. Only upload children's and staff data you are allowed to process under PDPA and your parent agreements. Prefer first names or initials.
+- **Web access is off.** The agents work only from the brand profile and what you give them. To let them research online (for example, current JKM guidelines), set `web_search` and `web_fetch` to `enabled: true` in the agents that need it. Also list the allowed sites under `networking.allowed_hosts` in `environments/team.yaml`.
+- **Changing the team:** edit any file in `agents/` and run the `ant apply` command again. New chats use the new version.
+- **Connecting your tools** (Google Drive, Gmail, WhatsApp Business, Canva and others) works through MCP servers added to an agent's `mcp_servers`, with credentials stored in a vault.

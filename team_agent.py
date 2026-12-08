@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chat with the Team Lead agent and its specialists from a terminal.
+"""Chat with the Happy Hive Assistant (Muslim EduHive Sdn Bhd) and its specialists.
 
 The agents and environment are defined in agents/ and environments/ and
 created once with `ant apply` (see README.md). This script only starts and
@@ -7,14 +7,15 @@ drives sessions, so the agent is never re-created on each run.
 
 Usage:
     python team_agent.py                          # new chat
-    python team_agent.py --upload q3.csv brief.pdf  # new chat with files attached
+    python team_agent.py --upload notes.xlsx       # new chat with files attached
     python team_agent.py --session sesn_...        # resume an earlier chat
-    python team_agent.py --ask "Draft a job post for a senior backend engineer"
+    python team_agent.py --ask "Tulis iklan jawatan guru tadika untuk cawangan Bangi"
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -27,6 +28,8 @@ LOCK_FILE = ROOT / "claude-lock.json"
 LEAD_KEY = "./agents/team-lead.md"
 ENV_KEY = "./environments/team.yaml"
 OUTPUTS_DIR = ROOT / "outputs"
+BRAND_PROFILE = ROOT / "company" / "brand-profile.md"
+BRAND_CACHE = ROOT / ".brand-profile-upload.json"  # avoids re-uploading an unchanged profile
 # Set to your workspace ID if your API key is not in the Default workspace.
 WORKSPACE = os.environ.get("ANTHROPIC_WORKSPACE", "default")
 
@@ -60,6 +63,21 @@ def upload_files(client: anthropic.Anthropic, paths: list[str]) -> list[dict]:
         resources.append({"type": "file", "file_id": uploaded.id, "mount_path": f"/{path.name}"})
         print(f"{DIM}Uploaded {path.name} -> /mnt/session/uploads/{path.name}{RESET}")
     return resources
+
+
+def brand_profile_resource(client: anthropic.Anthropic) -> dict:
+    """Mount company/brand-profile.md at /mnt/session/uploads/company/brand-profile.md.
+
+    The profile is uploaded again only when its contents change.
+    """
+    data = BRAND_PROFILE.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    cache = json.loads(BRAND_CACHE.read_text()) if BRAND_CACHE.exists() else {}
+    file_id = cache.get("file_id") if cache.get("sha256") == digest else None
+    if file_id is None:
+        file_id = client.beta.files.upload(file=("brand-profile.md", data, "text/markdown")).id
+        BRAND_CACHE.write_text(json.dumps({"sha256": digest, "file_id": file_id}))
+    return {"type": "file", "file_id": file_id, "mount_path": "/company/brand-profile.md"}
 
 
 def approve(event) -> bool:
@@ -182,16 +200,16 @@ HELP = """Commands:
   /files   download files the team created to ./outputs/<session>/
   /help    show this help
   /quit    leave (the session is kept; resume it with --session)
-Anything else is sent to the Team Lead."""
+Anything else is sent to the Happy Hive Assistant."""
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Chat with your AI team.")
+    parser = argparse.ArgumentParser(description="Chat with the Happy Hive AI team.")
     parser.add_argument("--session", help="resume an existing session ID")
     parser.add_argument("--upload", nargs="*", default=[], help="files to attach to a new session")
     parser.add_argument("--budget", type=float, default=10.0, help="spend cap in USD for a new session (default 10)")
     parser.add_argument("--ask", help="send one message, print the answer and exit")
-    parser.add_argument("--title", default="Team chat", help="title for a new session")
+    parser.add_argument("--title", default="Happy Hive chat", help="title for a new session")
     args = parser.parse_args()
 
     client = anthropic.Anthropic()  # uses ANTHROPIC_API_KEY or an `ant auth login` profile
@@ -206,7 +224,7 @@ def main() -> None:
             agent=agent_id,
             environment_id=env_id,
             title=args.title,
-            resources=upload_files(client, args.upload),
+            resources=[brand_profile_resource(client), *upload_files(client, args.upload)],
             budget={"type": "limit", "max_list_cost": {"amount": str(round(args.budget * 100)), "currency": "USD"}},
         )
         session_id = session.id

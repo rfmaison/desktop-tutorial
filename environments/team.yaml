@@ -1,4 +1,4 @@
-name: team-agent-env
+name: happy-hive-env
 config:
   type: cloud
   networking:
